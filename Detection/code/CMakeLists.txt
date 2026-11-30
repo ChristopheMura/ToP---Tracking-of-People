@@ -35,7 +35,7 @@ find_package(OpenCV 5 REQUIRED CONFIG
 
 message(STATUS "OpenCV ${OpenCV_VERSION} depuis ${OpenCV_DIR}")
 
-add_executable(tracking_of_people src/main.cpp src/mylib.cpp)
+add_executable(tracking_of_people src/main.cpp src/mylib.cpp src/display.cpp)
 
 target_include_directories(tracking_of_people PRIVATE
     ${BYTETRACK_INCLUDE_DIR}
