@@ -1,7 +1,7 @@
 {
 	"InstallScripts" : 
 	[
-		"/home/christophe/Documents/SEE5/Projet_Vision/git/Detection/code/build/cmake_install.cmake"
+		"/home/greg/Lucas/ToP---Tracking-of-People/Detection/code/build/cmake_install.cmake"
 	],
 	"Parallel" : false
 }

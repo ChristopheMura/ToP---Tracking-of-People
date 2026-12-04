@@ -16,10 +16,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 #    NO_DEFAULT_PATH
 #)
 
-find_package(OpenCV 5 REQUIRED
-    PATHS /opt/opencv5/lib/cmake/opencv5
-    NO_DEFAULT_PATH
-)
+find_package(OpenCV 5 REQUIRED)
 
 message(STATUS "OpenCV ${OpenCV_VERSION} depuis ${OpenCV_DIR}")
 

@@ -7,13 +7,13 @@ set(CMAKE_DEPENDS_GENERATOR "Unix Makefiles")
 # The top level Makefile was generated from the following files:
 set(CMAKE_MAKEFILE_DEPENDS
   "CMakeCache.txt"
-  "/home/christophe/Documents/SEE5/Projet_Vision/git/Detection/code/CMakeLists.txt"
+  "/home/greg/Lucas/ToP---Tracking-of-People/Detection/code/CMakeLists.txt"
   "CMakeFiles/4.2.3/CMakeCXXCompiler.cmake"
   "CMakeFiles/4.2.3/CMakeSystem.cmake"
-  "/opt/opencv5/lib/cmake/opencv5/OpenCVConfig-version.cmake"
-  "/opt/opencv5/lib/cmake/opencv5/OpenCVConfig.cmake"
-  "/opt/opencv5/lib/cmake/opencv5/OpenCVModules-release.cmake"
-  "/opt/opencv5/lib/cmake/opencv5/OpenCVModules.cmake"
+  "/usr/local/lib/cmake/opencv5/OpenCVConfig-version.cmake"
+  "/usr/local/lib/cmake/opencv5/OpenCVConfig.cmake"
+  "/usr/local/lib/cmake/opencv5/OpenCVModules-release.cmake"
+  "/usr/local/lib/cmake/opencv5/OpenCVModules.cmake"
   "/usr/share/cmake-4.2/Modules/CMakeCXXInformation.cmake"
   "/usr/share/cmake-4.2/Modules/CMakeCommonLanguageInclude.cmake"
   "/usr/share/cmake-4.2/Modules/CMakeGenericSystem.cmake"

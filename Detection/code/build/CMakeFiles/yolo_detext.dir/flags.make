@@ -4,7 +4,7 @@
 # compile CXX with /usr/bin/c++
 CXX_DEFINES = 
 
-CXX_INCLUDES = -isystem /opt/opencv5/include/opencv5
+CXX_INCLUDES = -isystem /usr/local/include/opencv5
 
 CXX_FLAGS = -std=gnu++17 -Wall -Wextra
 
