@@ -5,6 +5,7 @@ yolo_detext: \
   CMakeFiles/yolo_detext.dir/src/main.cpp.o \
   CMakeFiles/yolo_detext.dir/src/mylib.cpp.o \
   CMakeFiles/yolo_detext.dir/src/mesures.cpp.o \
+  CMakeFiles/yolo_detext.dir/src/display.cpp.o \
   /usr/local/lib/libopencv_calib.so.5.0.0 \
   /usr/local/lib/libopencv_highgui.so.5.0.0 \
   /usr/local/lib/libopencv_objdetect.so.5.0.0 \
@@ -228,6 +229,8 @@ CMakeFiles/yolo_detext.dir/src/main.cpp.o:
 CMakeFiles/yolo_detext.dir/src/mylib.cpp.o:
 
 CMakeFiles/yolo_detext.dir/src/mesures.cpp.o:
+
+CMakeFiles/yolo_detext.dir/src/display.cpp.o:
 
 /usr/local/lib/libopencv_calib.so.5.0.0:
 

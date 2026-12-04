@@ -1,5 +1,7 @@
 file(REMOVE_RECURSE
   "CMakeFiles/yolo_detext.dir/link.d"
+  "CMakeFiles/yolo_detext.dir/src/display.cpp.o"
+  "CMakeFiles/yolo_detext.dir/src/display.cpp.o.d"
   "CMakeFiles/yolo_detext.dir/src/main.cpp.o"
   "CMakeFiles/yolo_detext.dir/src/main.cpp.o.d"
   "CMakeFiles/yolo_detext.dir/src/mesures.cpp.o"
