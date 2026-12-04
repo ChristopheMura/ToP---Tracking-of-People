@@ -9,37 +9,29 @@
 #include <iostream>
 #include <vector>
 #include <cmath>
-#include <map>
 #include <algorithm>
 #include <cstdio>
 
 #include "ByteTrack/BYTETracker.h"
+#include "../include/display.h"
 
 #include "../include/mylib.h"
 #include "../include/mesures.h"
 
 // Seuil de confiance minimal pour garder une détection.
-#define ACC_THRESHOLD 0.10f     // seuil de 10%
+#define ACC_THRESHOLD 0.05f     // seuil de 5%
 // Si true, on ne garde que la classe 0 ("person" dans COCO).
-#define PERSON_ONLY false
+#define PERSON_ONLY true
 
 #define CHOIX 0
 
 // ---------------- Paramètres des mesures ----------------
 // 1 = avec YOLO, 0 = sans YOLO (webcam + affichage seuls)
-#define AVEC_YOLO 0
+#define AVEC_YOLO 1
 // Nombre d'images mesurées (après la chauffe)
 #define NB_IMAGES 500
 // Premières images ignorées : YOLO est plus lent au démarrage
 #define CHAUFFE 20
-
-// Une détection = une boîte (en pixels de l'image d'ORIGINE), un score, un identifiant de classe.
-struct Detection
-{
-    cv::Rect box;
-    float acc;
-    int classId;
-};
 
 // Durées (en ms) des 3 étapes internes de detect()
 struct Temps
@@ -53,8 +45,6 @@ struct Temps
 static cv::Mat letterbox(const cv::Mat& img, int size, float& scale);
 
 static std::vector<Detection> detect(cv::dnn::Net& net, const cv::Mat& frame, int inputSize, Temps& t);
-
-static void drawBox(cv::Mat& frame, const std::vector<Detection>& dets);
 
 int main(int argc, char** argv)
 {
@@ -75,6 +65,8 @@ int main(int argc, char** argv)
         inputSize = std::stoi(*++argv);
     else
         inputSize = 640;
+
+    std::cout << "OpenCV " << CV_VERSION << std::endl;
 
     cv::dnn::Net network;
     try
@@ -144,8 +136,8 @@ int main(int argc, char** argv)
     Instanciation de ByteTrack
     -----------------------*/
     byte_track::BYTETracker tracker(
-        30,     // FPS
-        30,     // track buffer
+        18,     // FPS
+        120,    // track buffer
         0.5f,   // track threshold
         0.6f,   // high threshold
         0.8f    // match threshold
@@ -171,8 +163,8 @@ int main(int argc, char** argv)
         }
 
         Temps t = {0, 0, 0};
-        double cpu0 = temps_ms(CLOCK_THREAD_CPUTIME_ID);
-        double t0 = temps_ms(CLOCK_MONOTONIC);
+        double cpu0 = temps_ms(CLOCK_THREAD_CPUTIME_ID); // temps cpu au départ des mesures //
+        double t0 = temps_ms(CLOCK_MONOTONIC); // temps clock realtime au départ //
 
         if (!cap.read(frame))
             break;
@@ -182,7 +174,7 @@ int main(int argc, char** argv)
 #if AVEC_YOLO
         dets = detect(network, frame, inputSize, t);
 #endif
-        double t2 = temps_ms(CLOCK_MONOTONIC);
+        double t2 = temps_ms(CLOCK_MONOTONIC); // temps une fois l'image de la webcam récup //
         double t3 = t2;
         double t4 = t2;
 
@@ -193,12 +185,12 @@ int main(int argc, char** argv)
         cv::Mat img_gray = detectionContour(frame);
         t4 = temps_ms(CLOCK_MONOTONIC);   // dans ce mode, "dessin" = temps du filtre
 
-        cv::imshow("YOLO", img_gray);
+        cv::imshow("Tracking of People", img_gray);
 #elif 2 == CHOIX
         cv::Mat img_seuil = seuillage_couleur(frame);
         t4 = temps_ms(CLOCK_MONOTONIC);   // dans ce mode, "dessin" = temps du filtre
 
-        cv::imshow("YOLO", img_seuil);
+        cv::imshow("Tracking of People", img_seuil);
 #else
         for(const auto &det : dets)
         {
@@ -220,16 +212,16 @@ int main(int argc, char** argv)
             }
         }
         const auto tracks = tracker.update(objects);
-        t3 = temps_ms(CLOCK_MONOTONIC);
+        t3 = temps_ms(CLOCK_MONOTONIC); // temps une fois que le tracker a fait son taff //
 
-        drawBox(frame, dets);
-        t4 = temps_ms(CLOCK_MONOTONIC);
+        drawTracks(frame, tracks);
+        t4 = temps_ms(CLOCK_MONOTONIC); // temps une fois le dessin des boites tracées //
 
-        cv::imshow("YOLO", frame);
+        cv::imshow("Tracking of People", frame);
 #endif
         int touche = cv::waitKey(1);
-        double t5 = temps_ms(CLOCK_MONOTONIC);
-        double cpu1 = temps_ms(CLOCK_THREAD_CPUTIME_ID);
+        double t5 = temps_ms(CLOCK_MONOTONIC); // temps une fois l'affichage effectué //
+        double cpu1 = temps_ms(CLOCK_THREAD_CPUTIME_ID); // temps une fois tout fini coquin //
 
         // On n'enregistre qu'après la chauffe
         if (i >= CHAUFFE)
@@ -265,8 +257,8 @@ int main(int argc, char** argv)
         return 0;
     }
 
-    printf("\n=== Mode : %s | CHOIX = %d | entrée %dx%d ===\n",
-           AVEC_YOLO ? "AVEC YOLO" : "SANS YOLO", CHOIX, inputSize, inputSize);
+    printf("\n=== OpenCV %s | Mode : %s | CHOIX = %d | entrée %dx%d ===\n",
+           CV_VERSION, AVEC_YOLO ? "AVEC YOLO" : "SANS YOLO", CHOIX, inputSize, inputSize);
     afficher_bilan(v_total.size(), duree_mur, duree_cpu);
 
     afficher_stats("Capture", v_capture);
@@ -372,111 +364,4 @@ static std::vector<Detection> detect(cv::dnn::Net& net, const cv::Mat& frame, in
     t.post = t3 - t2;
 
     return dets;
-}
-
-// *************************************************************************************
-// draw : dessine les boîtes et leurs étiquettes.
-// *************************************************************************************
-static void drawBox(cv::Mat& frame, const std::vector<Detection>& dets)
-{
-    std::map<int, const char*> my_map = {
-        {0, "person"},
-        {1, "bicycle"},
-        {2, "car"},
-        {3, "motorcycle"},
-        {4, "airplane"},
-        {5, "bus"},
-        {6, "train"},
-        {7, "truck"},
-        {8, "boat"},
-        {9, "traffic light"},
-        {10, "fire hydrant"},
-        {11, "stop sign"},
-        {12, "parking meter"},
-        {13, "bench"},
-        {14, "bird"},
-        {15, "cat"},
-        {16, "dog"},
-        {17, "horse"},
-        {18, "sheep"},
-        {19, "cow"},
-        {20, "elephant"},
-        {21, "bear"},
-        {22, "zebra"},
-        {23, "giraffe"},
-        {24, "backpack"},
-        {25, "umbrella"},
-        {26, "handbag"},
-        {27, "tie"},
-        {28, "suitcase"},
-        {29, "frisbee"},
-        {30, "skis"},
-        {31, "snowboard"},
-        {32, "sports ball"},
-        {33, "kite"},
-        {34, "baseball bat"},
-        {35, "baseball glove"},
-        {36, "skateboard"},
-        {37, "surfboard"},
-        {38, "tennis racket"},
-        {39, "bottle"},
-        {40, "wine glass"},
-        {41, "cup"},
-        {42, "fork"},
-        {43, "knife"},
-        {44, "spoon"},
-        {45, "bowl"},
-        {46, "banana"},
-        {47, "apple"},
-        {48, "sandwich"},
-        {49, "orange"},
-        {50, "broccoli"},
-        {51, "carrot"},
-        {52, "hot dog"},
-        {53, "pizza"},
-        {54, "donut"},
-        {55, "cake"},
-        {56, "chair"},
-        {57, "couch"},
-        {58, "potted plant"},
-        {59, "bed"},
-        {60, "dining table"},
-        {61, "toilet"},
-        {62, "tv"},
-        {63, "laptop"},
-        {64, "mouse"},
-        {65, "remote"},
-        {66, "keyboard"},
-        {67, "cell phone"},
-        {68, "microwave"},
-        {69, "oven"},
-        {70, "toaster"},
-        {71, "sink"},
-        {72, "refrigerator"},
-        {73, "book"},
-        {74, "clock"},
-        {75, "vase"},
-        {76, "scissors"},
-        {77, "teddy bear"},
-        {78, "hair drier"},
-        {79, "toothbrush"}
-    };
-
-    for (const auto& detection : dets)
-    {
-        cv::rectangle(frame, detection.box, cv::Scalar(0, 255, 0), 3);
-        // Libellé "personne" codé en dur
-        const std::string label = cv::format("%s %.0f%%", my_map[detection.classId], detection.acc * 100.0f);
-        int baseline = 0;
-        const cv::Size ts = cv::getTextSize(label, cv::FONT_HERSHEY_SIMPLEX, 0.8, 2, &baseline);
-
-        // Fond plein derrière le texte pour la lisibilité, puis le texte en noir
-        cv::rectangle(frame,
-					cv::Point(detection.box.x, detection.box.y - ts.height),
-					cv::Point(detection.box.x + ts.width, detection.box.y),
-					cv::Scalar(0, 255, 0), cv::FILLED);
-
-        cv::putText(frame, label, cv::Point(detection.box.x, detection.box.y),
-					cv::FONT_HERSHEY_SIMPLEX, 0.8, cv::Scalar(0, 0, 0), 2);
-    }
 }
