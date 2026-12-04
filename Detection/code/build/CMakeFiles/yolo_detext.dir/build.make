@@ -137,6 +137,7 @@ yolo_detext: /usr/local/lib/libopencv_stereo.so.5.0.0
 yolo_detext: /usr/local/lib/libopencv_stitching.so.5.0.0
 yolo_detext: /usr/local/lib/libopencv_video.so.5.0.0
 yolo_detext: /usr/local/lib/libopencv_videoio.so.5.0.0
+yolo_detext: /home/greg/src/ByteTrack-cpp/build/libbytetrack.so
 yolo_detext: /usr/local/lib/libopencv_imgcodecs.so.5.0.0
 yolo_detext: /usr/local/lib/libopencv_features.so.5.0.0
 yolo_detext: /usr/local/lib/libopencv_dnn.so.5.0.0
