@@ -17,10 +17,13 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 #)
 
 find_package(OpenCV 5 REQUIRED)
+find_package(Eigen3 3.3 REQUIRED NO_MODULE)
 
 message(STATUS "OpenCV ${OpenCV_VERSION} depuis ${OpenCV_DIR}")
 
 add_executable(yolo_detext src/main.cpp src/mylib.cpp src/mesures.cpp)
 target_compile_options(yolo_detext PRIVATE -Wall -Wextra)
-target_link_libraries(yolo_detext PRIVATE ${OpenCV_LIBS})
+target_link_libraries(yolo_detext ${OpenCV_LIBS} /home/greg/src/ByteTrack-cpp/build/libbytetrack.so Eigen3::Eigen)
+target_include_directories(yolo_detext PRIVATE /home/greg/src/ByteTrack-cpp/include)
+
 set_target_properties(yolo_detext PROPERTIES INSTALL_RPATH_USE_LINK_PATH TRUE)

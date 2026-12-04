@@ -27,7 +27,7 @@
 
 // ---------------- Paramètres des mesures ----------------
 // 1 = avec YOLO, 0 = sans YOLO (webcam + affichage seuls)
-#define AVEC_YOLO 1
+#define AVEC_YOLO 0
 // Nombre d'images mesurées (après la chauffe)
 #define NB_IMAGES 500
 // Premières images ignorées : YOLO est plus lent au démarrage
