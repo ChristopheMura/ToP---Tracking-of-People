@@ -48,6 +48,14 @@ static std::vector<Detection> detect(cv::dnn::Net& net, const cv::Mat& frame, in
 
 int main(int argc, char** argv)
 {
+	// --- Variables utilisées --- //
+	std::vector<double> v_capture, v_pre, v_inf, v_post, v_track, v_dessin, v_aff, v_total, v_cpu;
+    int i = 0, touche = 0;
+    FILE* csv = NULL;
+    Temps t = {0, 0, 0};
+    double cpu0 = 0, cpu1 = 0, t0 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, debut_mur = 0, debut_cpu = 0, duree_mur = 0, duree_cpu = 0;
+    // --- Fin déclaration des variables --- //
+    
     if (argc < 3)
     {
         fprintf(stderr, "Usage : %s <modele.onnx> <image | video | index_camera> [taille_entree=640]\n", argv[0]);
@@ -146,12 +154,10 @@ int main(int argc, char** argv)
     /*--------------------
     Préparation des mesures
     -----------------------*/
-    FILE* csv = fopen(AVEC_YOLO ? "mesures_yolo.csv" : "mesures_sans_yolo.csv", "w");
+    csv = fopen(AVEC_YOLO ? "mesures_yolo.csv" : "mesures_sans_yolo.csv", "w");
     fprintf(csv, "image;capture_ms;pretraitement_ms;inference_ms;posttraitement_ms;tracking_ms;dessin_ms;affichage_ms;total_ms;cpu_thread_ms\n");
 
-    std::vector<double> v_capture, v_pre, v_inf, v_post, v_track, v_dessin, v_aff, v_total, v_cpu;
-    double debut_mur = 0, debut_cpu = 0;
-    int i = 0;
+    
 
     while (i < NB_IMAGES + CHAUFFE)
     {
@@ -162,21 +168,20 @@ int main(int argc, char** argv)
             debut_cpu = temps_ms(CLOCK_PROCESS_CPUTIME_ID);
         }
 
-        Temps t = {0, 0, 0};
-        double cpu0 = temps_ms(CLOCK_THREAD_CPUTIME_ID); // temps cpu au départ des mesures //
-        double t0 = temps_ms(CLOCK_MONOTONIC); // temps clock realtime au départ //
+        cpu0 = temps_ms(CLOCK_THREAD_CPUTIME_ID); // temps cpu au départ des mesures //
+        t0 = temps_ms(CLOCK_MONOTONIC); // temps clock realtime au départ //
 
         if (!cap.read(frame))
             break;
-        double t1 = temps_ms(CLOCK_MONOTONIC);
+        t1 = temps_ms(CLOCK_MONOTONIC);
 
         std::vector<Detection> dets;
 #if AVEC_YOLO
         dets = detect(network, frame, inputSize, t);
 #endif
-        double t2 = temps_ms(CLOCK_MONOTONIC); // temps une fois l'image de la webcam récup //
-        double t3 = t2;
-        double t4 = t2;
+        t2 = temps_ms(CLOCK_MONOTONIC); // temps une fois l'image de la webcam récup //
+        t3 = t2;
+        t4 = t2;
 
         //Tableau de detection donné a bytetrack
         std::vector<byte_track::Object> objects;
@@ -219,9 +224,9 @@ int main(int argc, char** argv)
 
         cv::imshow("Tracking of People", frame);
 #endif
-        int touche = cv::waitKey(1);
-        double t5 = temps_ms(CLOCK_MONOTONIC); // temps une fois l'affichage effectué //
-        double cpu1 = temps_ms(CLOCK_THREAD_CPUTIME_ID); // temps une fois tout fini coquin //
+        touche = cv::waitKey(1);
+        t5 = temps_ms(CLOCK_MONOTONIC); // temps une fois l'affichage effectué //
+        cpu1 = temps_ms(CLOCK_THREAD_CPUTIME_ID); // temps une fois tout fini coquin //
 
         // On n'enregistre qu'après la chauffe
         if (i >= CHAUFFE)
@@ -244,8 +249,8 @@ int main(int argc, char** argv)
         if (touche == 27) break;
     }
 
-    double duree_mur = temps_ms(CLOCK_MONOTONIC) - debut_mur;
-    double duree_cpu = temps_ms(CLOCK_PROCESS_CPUTIME_ID) - debut_cpu;
+    duree_mur = temps_ms(CLOCK_MONOTONIC) - debut_mur;
+    duree_cpu = temps_ms(CLOCK_PROCESS_CPUTIME_ID) - debut_cpu;
     fclose(csv);
 
     /*--------------------
