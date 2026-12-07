@@ -13,8 +13,6 @@
 #include "ByteTrack/BYTETracker.h"
 #include "../include/display.h"
 
-#include "../include/mylib.h"
-
 // Seuil de confiance minimal pour garder une détection.
 #define ACC_THRESHOLD 0.05f     // seuil de 60%
 // Si true, on ne garde que la classe 0 ("person" dans COCO).
@@ -122,15 +120,6 @@ int main(int argc, char** argv)
         //Tableau de detection donné a bytetrack
         std::vector<byte_track::Object> objects;
 
-#if 1 == CHOIX
-        cv::Mat img_gray = detectionContour(frame);
-
-        cv::imshow("YOLO", img_gray);
-#elif 2 == CHOIX
-        cv::Mat img_seuil = seuillage_couleur(frame);
-
-        cv::imshow("YOLO", img_seuil);
-#else
         for(const auto &det : dets)
         {
             if(det.classId != 0)
@@ -153,7 +142,7 @@ int main(int argc, char** argv)
         const auto tracks = tracker.update(objects);
         /*drawBox(frame, dets);
         cv::imshow("YOLO", frame);*/
-#endif
+		
         /*if (cv::waitKey(1) == 27) break;
     }*/
     drawTracks(frame, tracks);
