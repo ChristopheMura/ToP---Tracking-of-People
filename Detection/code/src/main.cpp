@@ -8,14 +8,10 @@
 
 #include <iostream>
 
-#include "../include/mylib.h"
-
 // Seuil de confiance minimal pour garder une détection.
 #define ACC_THRESHOLD 0.50f     // seuil de 60%
 // Si true, on ne garde que la classe 0 ("person" dans COCO).
 #define PERSON_ONLY false
-
-#define CHOIX 1
 
 // Une détection = une boîte (en pixels de l'image d'ORIGINE), un score, un identifiant de classe.
 struct Detection
@@ -115,17 +111,8 @@ int main(int argc, char** argv)
         auto dets = detect(network, frame, inputSize);
         drawBox(frame, dets);
 
-#if 1 == CHOIX
-        cv::Mat img_gray = detectionContour(frame);
-
-        cv::imshow("YOLO", img_gray);
-#elif 2 == CHOIX
-        cv::Mat img_seuil = seuillage_couleur(frame);
-
-        cv::imshow("YOLO", img_seuil);
-#else
         cv::imshow("YOLO", frame);
-#endif
+		
         if (cv::waitKey(1) == 27) break;
     }
 
